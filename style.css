@@ -1,0 +1,199 @@
+/* CompChem Lab Lite - 共享样式（无进度追踪版） */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary: #7c3aed;
+    --accent: #06b6d4;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --code-bg: #1e293b;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+}
+
+/* Navigation */
+.navbar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.nav-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.nav-brand span { font-size: 1.8rem; }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { text-decoration: none; color: var(--text-muted); font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover { color: var(--primary); }
+
+/* Buttons */
+.btn {
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+.btn-large { padding: 0.75rem 2rem; font-size: 1.05rem; }
+
+/* Course Page Layout */
+.top-bar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.top-bar a { color: var(--primary); text-decoration: none; font-weight: 500; }
+.course-header { color: white; padding: 3rem 2rem; }
+.course-header .container { max-width: 900px; margin: 0 auto; }
+.course-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+.course-header p { opacity: 0.9; font-size: 1.1rem; }
+
+/* Content Area */
+.content { max-width: 900px; margin: 2rem auto; padding: 0 2rem; }
+
+/* Lesson Cards */
+.lesson-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+.lesson-header {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.lesson-header:hover { background: #f8fafc; }
+.lesson-header h3 { font-size: 1.1rem; }
+.lesson-header .arrow { transition: transform 0.3s; font-size: 1.2rem; color: var(--text-muted); }
+.lesson-body { display: none; padding: 0 1.5rem 1.5rem; border-top: 1px solid var(--border); }
+.lesson-body.active { display: block; padding-top: 1.5rem; }
+.lesson-body h4 { color: var(--primary); margin: 1.5rem 0 0.75rem; }
+.lesson-body h4:first-child { margin-top: 0; }
+.lesson-body p { margin-bottom: 1rem; color: #374151; }
+
+/* Boxes */
+.concept-box {
+    background: #eff6ff;
+    border-left: 4px solid var(--primary);
+    padding: 1rem 1.25rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    margin: 1rem 0;
+}
+.concept-box strong { color: var(--primary); }
+.analogy-box {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 1rem 1.25rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    margin: 1rem 0;
+}
+.warning-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 1rem 1.25rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    margin: 1rem 0;
+}
+.success-box {
+    background: #f0fdf4;
+    border-left: 4px solid var(--success);
+    padding: 1rem 1.25rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    margin: 1rem 0;
+}
+
+/* Code Block */
+.code-block {
+    background: var(--code-bg);
+    color: #e2e8f0;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin: 1rem 0;
+    white-space: pre;
+}
+.code-block .comment { color: #6b7280; }
+.code-block .keyword { color: #93c5fd; }
+.code-block .value { color: #86efac; }
+.code-block .string { color: #fde68a; }
+
+/* Quiz Box */
+.quiz-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+}
+.quiz-box h4 { color: #166534; margin-bottom: 0.75rem; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+th, td { padding: 0.6rem 1rem; border: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; font-weight: 600; }
+
+/* Navigation between modules */
+.module-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+}
+.module-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: background 0.2s;
+}
+.module-nav a:hover { background: #eff6ff; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nav-links { display: none; }
+    .course-header h1 { font-size: 1.5rem; }
+    .content { padding: 0 1rem; }
+}

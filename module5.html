@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模块五：完整项目 — PET降解机理 - CompChem Lab</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="nav-brand" href="index.html"><span>⚛️</span> CompChem Lab</a>
+    <ul class="nav-links">
+        <li><a href="index.html#courses">课程模块</a></li>
+        <li><a href="index.html#roadmap">学习路线</a></li>
+    </ul>
+</nav>
+
+<div class="top-bar">
+    <a href="index.html">← 返回课程列表</a>
+    <span style="color: var(--text-muted);">模块五 · 完整项目 — PET降解机理</span>
+</div>
+
+<div class="course-header" style="background: linear-gradient(135deg, #78350f, #f59e0b);">
+    <div class="container">
+        <h1>模块五：完整项目 — PET降解机理计算</h1>
+        <p>综合前四模块所有技能，完成一个投稿级的计算化学研究</p>
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- Lesson 1 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>5.1 项目背景与计算方案设计</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body active">
+            <h4>研究背景</h4>
+            <div class="concept-box">
+                <strong>课题：</strong>DMEA (N,N-二甲基乙醇胺) 在水中催化PET塑料水解降解的反应机理<br><br>
+                <strong>实验发现：</strong><br>
+                • DMEA/H2O (1:1) 体系在 130-140 °C 下高效降解PET<br>
+                • 单用DMEA或单用水都不行 → 协同效应<br>
+                • DMEA的分子内氢键结构（五元环）对活性至关重要<br>
+                • 控制实验：能形成六元环氢键的类似物也可以，长链无法成环的不行
+            </div>
+
+            <h4>计算方案总体设计</h4>
+            <table>
+                <tr><th>步骤</th><th>任务</th><th>方法</th><th>预计耗时</th></tr>
+                <tr><td>1</td><td>底物模型构建</td><td>PET模型片段(DMT) + DMEA + nH2O</td><td>0.5天</td></tr>
+                <tr><td>2</td><td>基准路径(Baseline)</td><td>单分子直接攻击TS</td><td>2-3天</td></tr>
+                <tr><td>3</td><td>质子梭路径</td><td>2-3分子水协同TS</td><td>3-5天</td></tr>
+                <tr><td>4</td><td>能量图绘制</td><td>Python/Origin作图</td><td>0.5天</td></tr>
+                <tr><td>5</td><td>论文写作整合</td><td>Discussion撰写</td><td>1-2天</td></tr>
+            </table>
+
+            <h4>计算级别选择</h4>
+            <div class="code-block">
+<span class="comment"># 推荐方案（平衡精度与效率）：</span>
+
+<span class="comment"># 几何优化 + 频率：</span>
+<span class="keyword">B3LYP-D3(BJ)/6-311+G(d,p) + SMD(water)</span>
+
+<span class="comment"># 单点能量校正（可选，提高精度）：</span>
+<span class="keyword">M06-2X/def2-TZVP + SMD(water) // 在B3LYP优化的结构上</span>
+
+<span class="comment"># 理由：</span>
+<span class="comment"># - D3色散校正：正确描述氢键</span>
+<span class="comment"># - 6-311+G(d,p)：弥散函数(+)对OH⁻和氢键必不可少</span>
+<span class="comment"># - SMD(water)：模拟水溶液极性环境</span>
+</div>
+
+            <h4>PET模型片段的选择</h4>
+            <div class="analogy-box">
+                ✂️ PET聚合物太大，不能全算。我们截取含一个酯键的最小代表片段：<br><br>
+                <strong>对苯二甲酸二甲酯 (DMT)</strong>：CH3-OOC-C6H4-COO-CH3<br><br>
+                它保留了PET酯键的电子环境，又足够小（~20个重原子），计算可行。
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 2 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>5.2 Baseline路径：单分子直接攻击</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>路径描述</h4>
+            <div class="concept-box">
+                <strong>基准路径（已有数据）：</strong><br>
+                S (0.0) → TS1 (29.0) → INT (14.1) → TS2 (32.8) → P<br><br>
+                <strong>化学含义：</strong><br>
+                Step 1 (TS1)：水分子的OH⁻攻击PET的酯键碳（加成）<br>
+                Step 2 (TS2)：四面体中间体裂解，释放醇（消除）<br>
+                决速步 = TS2 = 32.8 kcal/mol（偏高）
+            </div>
+
+            <h4>计算流程（如果你需要重新计算baseline）</h4>
+            <div class="code-block">
+<span class="comment"># === Step 1: 优化反应物复合体 ===</span>
+<span class="keyword">#p B3LYP-D3BJ/6-311+G(d,p) opt freq scrf=(smd,solvent=water)</span>
+
+DMT + DMEA + H2O complex (Reactant)
+
+0 1
+[DMT坐标]
+[DMEA坐标 - 形成分子内氢键构象]
+[H2O坐标 - 位于酯键C附近]
+
+
+<span class="comment"># === Step 2: Scan找TS1猜测 ===</span>
+<span class="keyword">#p B3LYP-D3BJ/6-31G(d) opt=modredundant scrf=(smd,solvent=water)</span>
+
+Scan O(water)-C(ester) distance
+
+0 1
+[反应物复合体坐标]
+
+B 25 8 S 15 -0.1
+<span class="comment">↑ 原子25(水O)和原子8(酯C)的距离从远拉近</span>
+
+
+<span class="comment"># === Step 3: 精确TS搜索 ===</span>
+<span class="keyword">#p B3LYP-D3BJ/6-311+G(d,p) opt=(ts,calcfc,noeigentest) freq scrf=(smd,solvent=water)</span>
+
+TS1 optimization
+
+0 1
+[Scan最高点的坐标]
+</div>
+
+            <h4>Baseline 路径的意义</h4>
+            <div class="analogy-box">
+                📊 <strong>论文中的定位：</strong>Baseline路径不是"废数据"。它在论文中的作用是：<br><br>
+                "我们首先计算了最直接的路径，发现能垒偏高(32.8 kcal/mol)。这表明实际反应不走这条路，而是通过更复杂的溶剂网络协助来降低能垒。"<br><br>
+                → 先排除简单路径，再引出复杂路径 = 科学叙事的经典结构。
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 3 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>5.3 优化路径：多分子质子梭模型</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>构建质子梭TS的详细步骤</h4>
+
+            <div class="success-box">
+                <strong>Step-by-step 操作指南：</strong>
+            </div>
+
+            <p><strong>Step A：确定质子传递链</strong></p>
+            <div class="code-block">
+<span class="comment"># 质子传递路径设计：</span>
+<span class="comment">#</span>
+<span class="comment">#   DMEA(N:) ← H-O(W1) ← H-O(W2) → C=O(PET酯键)</span>
+<span class="comment">#      ↑碱端        ↑桥接水      ↑攻击水/亲核端</span>
+<span class="comment">#</span>
+<span class="comment"># 在TS中同时发生：</span>
+<span class="comment"># 1. W2的O攻击PET的C（C-O键形成，~2.0 A）</span>
+<span class="comment"># 2. W2把一个H转移给W1</span>
+<span class="comment"># 3. W1把一个H转移给DMEA的N</span>
+<span class="comment"># → 形成六元环或八元环TS，角应变极小</span>
+</div>
+
+            <p><strong>Step B：在Avogadro中构建初始结构</strong></p>
+            <table>
+                <tr><th>操作</th><th>关键距离设置</th></tr>
+                <tr><td>放置攻击水(W2)在PET酯键C附近</td><td>O(W2)-C(ester) = ~2.0 A</td></tr>
+                <tr><td>放置桥接水(W1)在W2和DMEA之间</td><td>O(W1)-H(W2) = ~1.3 A（半转移状态）</td></tr>
+                <tr><td>DMEA的N朝向W1</td><td>N-H(W1) = ~1.4 A</td></tr>
+                <tr><td>所有氢键尽量线性</td><td>O-H···O 角 > 150°</td></tr>
+            </table>
+
+            <p><strong>Step C：冻结关键坐标 → 预优化</strong></p>
+            <div class="code-block">
+<span class="keyword">#p B3LYP-D3BJ/6-31G(d) opt=modredundant scrf=(smd,solvent=water)</span>
+
+Pre-optimization with frozen key bonds
+
+0 1
+[初始结构坐标]
+
+<span class="keyword">B 25 8 F</span>   <span class="comment">← 冻结 O(W2)-C(ester) = 2.0 A</span>
+<span class="keyword">B 30 27 F</span>  <span class="comment">← 冻结 N(DMEA)-H(W1) = 1.4 A</span>
+</div>
+
+            <p><strong>Step D：释放约束 → TS搜索</strong></p>
+            <div class="code-block">
+<span class="keyword">#p B3LYP-D3BJ/6-311+G(d,p) opt=(ts,calcfc,noeigentest) freq scrf=(smd,solvent=water)</span>
+
+Proton shuttle TS optimization
+
+0 1
+[Step C优化后的坐标]
+</div>
+
+            <h4>预期结果</h4>
+            <div class="concept-box">
+                <strong>如果质子梭模型成功：</strong><br>
+                • 最高能垒应该从 ~32 kcal/mol 降到 ~22-27 kcal/mol<br>
+                • 虚频应对应"多个质子协同移动 + C-O键形成"<br>
+                • IRC应清晰连接反应物复合体和四面体中间体<br><br>
+                <strong>如果还是偏高：</strong>尝试加入第3分子水或调整DMEA的参与方式
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 4 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>5.4 能量图绘制与数据整理</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>能量数据汇总表</h4>
+            <div class="code-block">
+<span class="comment"># 收集所有物种的吉布斯自由能 G（从freq计算输出）</span>
+<span class="comment"># 以反应物(R)为零点，计算相对能量</span>
+
+物种          G(Hartree)     相对G(kcal/mol)
+──────────────────────────────────────────────
+R (反应物)    -xxx.xxxxx        0.0
+TS1           -xxx.xxxxx       29.0  ← baseline
+INT           -xxx.xxxxx       14.1
+TS2           -xxx.xxxxx       32.8  ← baseline决速步
+P (产物)      -xxx.xxxxx       -6.8
+
+TS1_shuttle   -xxx.xxxxx       ~20?  ← 质子梭路径
+TS2_shuttle   -xxx.xxxxx       ~24?  ← 质子梭决速步（目标！）
+</div>
+
+            <h4>用 Python 绘制能量面图</h4>
+            <div class="code-block">
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># 定义能量数据</span>
+species = [<span class="string">'R'</span>, <span class="string">'TS1'</span>, <span class="string">'INT'</span>, <span class="string">'TS2'</span>, <span class="string">'P'</span>]
+baseline = [0.0, 29.0, 14.1, 32.8, -6.8]
+shuttle  = [0.0, 20.0, 12.5, 24.0, -6.8]  <span class="comment"># 假设的质子梭结果</span>
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+<span class="comment"># 画水平线段和连接线</span>
+x_positions = [0, 2, 4, 6, 8]
+width = 0.8
+
+<span class="keyword">for</span> i, (x, e1, e2) <span class="keyword">in</span> enumerate(zip(x_positions, baseline, shuttle)):
+    <span class="comment"># Baseline (灰色虚线)</span>
+    ax.plot([x-width/2, x+width/2], [e1, e1], <span class="string">'k--'</span>, lw=1.5, alpha=0.4)
+    <span class="comment"># Shuttle (蓝色实线)</span>
+    ax.plot([x-width/2, x+width/2], [e2, e2], <span class="string">'b-'</span>, lw=2.5)
+    <span class="comment"># 标注能量值</span>
+    ax.annotate(f<span class="string">'{e2:.1f}'</span>, (x, e2+1), ha=<span class="string">'center'</span>, fontsize=10, color=<span class="string">'blue'</span>)
+
+<span class="comment"># 连接线</span>
+<span class="keyword">for</span> i <span class="keyword">in</span> range(len(x_positions)-1):
+    ax.plot([x_positions[i]+width/2, x_positions[i+1]-width/2],
+            [shuttle[i], shuttle[i+1]], <span class="string">'b-'</span>, alpha=0.3)
+
+ax.set_xticks(x_positions)
+ax.set_xticklabels(species, fontsize=12)
+ax.set_ylabel(<span class="string">'Relative Free Energy (kcal/mol)'</span>, fontsize=12)
+ax.set_title(<span class="string">'PET Hydrolysis: Baseline vs Proton Shuttle Pathway'</span>)
+ax.axhline(y=0, color=<span class="string">'gray'</span>, linestyle=<span class="string">':'</span>, alpha=0.3)
+ax.legend([<span class="string">'Baseline (single molecule)'</span>, <span class="string">'Proton shuttle (cooperative)'</span>])
+plt.tight_layout()
+plt.savefig(<span class="string">'energy_profile.png'</span>, dpi=300)
+plt.show()
+</div>
+
+            <h4>专业能量图工具</h4>
+            <table>
+                <tr><th>工具</th><th>特点</th><th>适用场景</th></tr>
+                <tr><td>Python (matplotlib)</td><td>灵活可定制</td><td>自定义样式、批量生成</td></tr>
+                <tr><td>Origin</td><td>GUI操作简单</td><td>快速出图、调格式</td></tr>
+                <tr><td>CYLview</td><td>专业计算化学出图</td><td>带3D分子结构的能量图</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Lesson 5 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>5.5 论文中如何呈现计算结果</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>Discussion 部分的叙事结构</h4>
+            <div class="concept-box">
+                <strong>三步论证法（侦探式）：</strong><br><br>
+                <strong>第一步 — 提出假设并用实验支持：</strong><br>
+                "控制实验证明DMEA的分子内氢键结构是催化活性的关键。"<br><br>
+                <strong>第二步 — 计算排除简单路径：</strong><br>
+                "DFT计算表明，单分子直接攻击路径的能垒(32.8 kcal/mol)偏高，暗示实际路径涉及更复杂的分子间协同。"<br><br>
+                <strong>第三步 — 揭示真实机理：</strong><br>
+                "引入多分子质子梭模型后，能垒降至~24 kcal/mol，与实验条件完全吻合。DMEA通过分子内氢键锁定构象，同时作为质子传递网络的端基碱，协同多分子水实现低能垒水解。"
+            </div>
+
+            <h4>Computational Methods 部分模板</h4>
+            <div class="code-block" style="font-size: 0.82rem;">
+All DFT calculations were performed using Gaussian 16 Rev. C.01.
+Geometry optimizations and frequency calculations were carried out
+at the B3LYP-D3(BJ)/6-311+G(d,p) level of theory with the SMD
+solvation model (water). The nature of all stationary points was
+confirmed by frequency analysis: minima showed zero imaginary
+frequencies and transition states showed exactly one imaginary
+frequency corresponding to the expected bond-forming/breaking
+motion. Intrinsic reaction coordinate (IRC) calculations were
+performed to verify that each transition state connects the
+correct reactant and product. Single-point energy corrections
+were computed at the M06-2X/def2-TZVP level on the optimized
+geometries. Gibbs free energies were calculated at 413.15 K
+(140 C) and 1 atm. All energies reported are relative Gibbs
+free energies in kcal/mol.
+</div>
+
+            <h4>审稿人常问的问题 & 如何回应</h4>
+            <table>
+                <tr><th>审稿人问题</th><th>回应策略</th></tr>
+                <tr><td>"为什么不用更高级别的方法？"</td><td>引用文献证明B3LYP-D3/SMD对有机催化机理已被广泛验证</td></tr>
+                <tr><td>"PET模型片段是否代表聚合物？"</td><td>引用文献中DMT作为PET模型的先例</td></tr>
+                <tr><td>"溶剂分子数目如何确定？"</td><td>对比1水/2水/3水的能垒变化，展示收敛趋势</td></tr>
+                <tr><td>"温度校正是否准确？"</td><td>说明用的是140°C (413 K)下的自由能校正</td></tr>
+            </table>
+
+            <div class="success-box">
+                <strong>🎉 恭喜！整个项目课程完成！</strong><br><br>
+                你现在具备了：<br>
+                ✅ 从零构建反应路径计算模型的能力<br>
+                ✅ 过渡态搜索、验证、能量分析的完整技能<br>
+                ✅ 多分子质子梭等高级建模策略<br>
+                ✅ 论文级计算结果呈现与写作能力<br><br>
+                <strong>下一步：</strong>带着这些知识，回到实际项目中实操！遇到问题随时回来查阅。
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div style="max-width: 800px; margin: 2rem auto; padding: 0 1rem; display: flex; justify-content: flex-start;">
+    <a href="module4.html">← Previous Module</a>
+</div>
+
+<script>
+function toggleLesson(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('active');
+    arrow.style.transform = body.classList.contains('active') ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+</script>
+</body>
+</html>

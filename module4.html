@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模块四：溶剂效应与多分子体系 - CompChem Lab</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="nav-brand" href="index.html"><span>⚛️</span> CompChem Lab</a>
+    <ul class="nav-links">
+        <li><a href="index.html#courses">课程模块</a></li>
+        <li><a href="index.html#roadmap">学习路线</a></li>
+    </ul>
+</nav>
+
+<div class="top-bar">
+    <a href="index.html">← 返回课程列表</a>
+    <span style="color: var(--text-muted);">模块四 · 溶剂效应与多分子体系</span>
+</div>
+
+<div class="course-header" style="background: linear-gradient(135deg, #065f46, #10b981);">
+    <div class="container">
+        <h1>模块四：溶剂效应与多分子体系</h1>
+        <p>从气相到真实溶液，掌握多分子协同催化的建模策略</p>
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- Lesson 1 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>4.1 隐式溶剂模型 (PCM/SMD)</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body active">
+            <h4>为什么需要考虑溶剂？</h4>
+            <p>默认计算是在"真空"（气相）中进行的。但实际反应发生在溶液中——溶剂的极性会稳定/不稳定化带电物种，显著改变能垒。</p>
+
+            <div class="analogy-box">
+                🌊 类比：一个带电粒子在真空中能量很高（不稳定），但放到水里就被水分子包围稳定化了。如果你不加溶剂模型，计算出的负离子能量会偏高很多。
+            </div>
+
+            <h4>PCM vs SMD</h4>
+            <table>
+                <tr><th>模型</th><th>原理</th><th>精度</th><th>使用建议</th></tr>
+                <tr><td>PCM (Polarizable Continuum Model)</td><td>把溶剂当作均匀的介电连续介质</td><td>一般</td><td>快速估算</td></tr>
+                <tr><td>SMD (Solvation Model Density)</td><td>PCM + 非静电贡献（空化、色散、溶剂结构）</td><td>较好</td><td><strong>推荐！</strong>当前主流</td></tr>
+            </table>
+
+            <h4>Gaussian 中使用 SMD</h4>
+            <div class="code-block">
+<span class="comment"># 在水中优化：</span>
+<span class="keyword">#p B3LYP/6-311+G(d,p) opt freq scrf=(smd,solvent=water)</span>
+
+<span class="comment"># 在 DMSO 中：</span>
+<span class="keyword">#p B3LYP/6-311+G(d,p) opt freq scrf=(smd,solvent=dmso)</span>
+
+<span class="comment"># ORCA 等价写法：</span>
+<span class="keyword">! B3LYP 6-311+G(d,p) Opt Freq CPCM(water)</span>
+%cpcm
+  smd true
+end
+</div>
+
+            <div class="concept-box">
+                <strong>你的PET项目：</strong>DMEA/H2O体系，推荐使用 scrf=(smd,solvent=water)。虽然DMEA不是纯水，但SMD的水模型对于描述极性环境已经足够。如果需要更精确，可以用自定义溶剂参数。
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 2 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>4.2 显式溶剂分子：何时加、加多少</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>隐式溶剂的局限</h4>
+            <div class="warning-box">
+                <strong>隐式溶剂模型的盲区：</strong><br>
+                ① 无法描述溶剂分子直接参与反应（如质子转移）<br>
+                ② 无法描述特定的氢键相互作用<br>
+                ③ 对于强极性过渡态（电荷分离大）的稳定化效果不够<br><br>
+                <strong>你的PET项目就是典型情况</strong>——水不仅是溶剂，还直接参与亲核攻击！
+            </div>
+
+            <h4>何时需要加显式溶剂分子？</h4>
+            <table>
+                <tr><th>情况</th><th>是否加</th><th>加多少</th></tr>
+                <tr><td>溶剂直接参与反应（如水解）</td><td>必须加</td><td>至少1分子参与反应的水</td></tr>
+                <tr><td>质子转移通过溶剂桥接</td><td>必须加</td><td>2-3分子构建质子梭</td></tr>
+                <tr><td>关键氢键影响TS构型</td><td>建议加</td><td>1-2分子在关键位置</td></tr>
+                <tr><td>溶剂只提供极性环境</td><td>不用加</td><td>SMD即可</td></tr>
+            </table>
+
+            <h4>策略：显式 + 隐式 结合</h4>
+            <div class="concept-box">
+                <strong>最佳实践（你的PET项目）：</strong><br>
+                • 关键的2-3分子水/DMEA → 显式包含在计算模型中<br>
+                • 其余大量溶剂的极性环境 → 用SMD隐式模型补充<br><br>
+                输入文件写法：把显式溶剂分子的坐标直接写在输入文件中，同时加上 scrf=(smd,solvent=water)
+            </div>
+
+            <div class="code-block">
+<span class="keyword">#p B3LYP-D3BJ/6-311+G(d,p) opt freq scrf=(smd,solvent=water)</span>
+<span class="comment">↑ 色散校正(D3BJ)对氢键体系很重要！</span>
+
+Ester hydrolysis with 2 explicit water molecules
+
+0 1
+<span class="comment">[底物坐标]</span>
+<span class="comment">[催化剂DMEA坐标]</span>
+<span class="comment">[水分子1坐标]</span>
+<span class="comment">[水分子2坐标]</span>
+
+</div>
+        </div>
+    </div>
+
+    <!-- Lesson 3 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>4.3 质子梭 (Proton Shuttle) 机制建模</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>什么是质子梭？</h4>
+            <div class="concept-box">
+                <strong>质子梭 (Proton Shuttle / Proton Relay)</strong>：在过渡态中，质子不是直接从A跳到B，而是通过中间的溶剂分子（水/醇）像"多米诺骨牌"一样传递。<br><br>
+                A-H ··· O(H)-H ··· O(H)-H ··· B → A ··· H-O(H) ··· H-O(H) ··· H-B<br><br>
+                每个O-H键变化很小（角应变小），比直接A→B的大角度质子转移能垒低得多。
+            </div>
+
+            <div class="analogy-box">
+                🎳 <strong>多米诺骨牌类比：</strong>直接把第1块牌推到第10块，需要巨大的力（高能垒）。但让它们一个接一个倒，每个只需要轻轻一推（低能垒）。
+            </div>
+
+            <h4>质子梭如何降低能垒？</h4>
+            <p>核心原理：<strong>分摊电荷和几何畸变</strong></p>
+            <table>
+                <tr><th>直接转移</th><th>质子梭转移</th></tr>
+                <tr><td>质子跨大距离/大角度移动</td><td>每个质子只移动短距离</td></tr>
+                <tr><td>过渡态中电荷高度集中</td><td>电荷沿链分散</td></tr>
+                <tr><td>四元环TS（张力大）</td><td>六/八元环TS（几乎无张力）</td></tr>
+                <tr><td>典型降低：—</td><td>相比直接路径降低 5-15 kcal/mol</td></tr>
+            </table>
+
+            <h4>构建质子梭模型的步骤</h4>
+            <div class="success-box">
+                <strong>Step-by-step：</strong><br>
+                ① 确定质子从哪来、到哪去（供体A → 受体B）<br>
+                ② 在A和B之间放入1-2个水分子，形成氢键链<br>
+                ③ 用GaussView/Avogadro手动调整水分子位置，确保O-H···O氢键合理（距离约1.7-2.0 A）<br>
+                ④ 先用小基组优化整个复合体的稳定结构<br>
+                ⑤ 再搜索质子协同转移的TS
+            </div>
+
+            <h4>你的PET项目中的应用</h4>
+            <div class="code-block">
+<span class="comment"># PET酯键水解的质子梭模型：</span>
+<span class="comment">#</span>
+<span class="comment"># DMEA的N原子 ← H-O(W1) ← H-O(W2) → PET酯键C=O</span>
+<span class="comment">#    (碱)          (桥接)      (桥接)      (亲核试剂)</span>
+<span class="comment">#</span>
+<span class="comment"># 在TS中：攻击水的O进攻PET的C，同时通过水链把质子传递给DMEA</span>
+<span class="comment"># 形成一个8-10元环过渡态 → 能垒大幅降低</span>
+</div>
+        </div>
+    </div>
+
+    <!-- Lesson 4 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>4.4 氢键网络构建技巧</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>氢键几何参数标准</h4>
+            <table>
+                <tr><th>参数</th><th>合理范围</th><th>理想值</th></tr>
+                <tr><td>O-H···O 距离 (H···O)</td><td>1.6 - 2.2 A</td><td>~1.8 A</td></tr>
+                <tr><td>O-H···O 角度</td><td>150° - 180°</td><td>~170°（越直越强）</td></tr>
+                <tr><td>N-H···O 距离</td><td>1.7 - 2.3 A</td><td>~1.9 A</td></tr>
+                <tr><td>O-H···N 距离</td><td>1.6 - 2.1 A</td><td>~1.8 A</td></tr>
+            </table>
+
+            <h4>构建氢键网络的实操流程</h4>
+            <div class="concept-box">
+                <strong>在Avogadro/GaussView中：</strong><br>
+                ① 先画出底物分子<br>
+                ② 在亲核攻击点附近添加水分子<br>
+                ③ 手动旋转水分子的OH方向，对准氢键受体<br>
+                ④ 调整距离到1.8 A左右<br>
+                ⑤ 导出坐标，做预优化（用小基组 + D3色散校正）
+            </div>
+
+            <h4>色散校正的重要性</h4>
+            <div class="warning-box">
+                <strong>必须加色散校正！</strong><br>
+                纯B3LYP严重低估氢键和vdW作用。在你的多分子体系中，不加D3可能导致：<br>
+                • 氢键网络在优化时散架<br>
+                • 能量差误差 3-5 kcal/mol<br><br>
+                解决：使用 <strong>B3LYP-D3(BJ)</strong> 或 <strong>wB97X-D</strong>
+            </div>
+
+            <h4>预优化策略（节省时间）</h4>
+            <div class="code-block">
+<span class="comment"># Step 1: 小基组快速预优化（确定大致构型）</span>
+<span class="keyword">#p B3LYP-D3BJ/6-31G(d) opt</span>
+
+<span class="comment"># Step 2: 大基组精确优化 + 频率</span>
+<span class="keyword">#p B3LYP-D3BJ/6-311+G(d,p) opt freq scrf=(smd,solvent=water)</span>
+
+<span class="comment"># Step 3: 高级泛函单点能量校正（可选，更精确）</span>
+<span class="keyword">#p M06-2X/def2-TZVP scrf=(smd,solvent=water) sp</span>
+<span class="comment">   ↑ sp=single point，用Step 2的结构计算更精确的能量</span>
+</div>
+        </div>
+    </div>
+
+    <!-- Lesson 5 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>4.5 多分子TS搜索的策略与陷阱</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>为什么多分子TS更难找？</h4>
+            <div class="warning-box">
+                <strong>挑战：</strong><br>
+                ① 自由度爆炸——3个水分子就增加9个平动+转动自由度<br>
+                ② 多个浅极小值——水分子可以有很多种排列方式<br>
+                ③ 低频振动多——容易出现假虚频<br>
+                ④ QST2经常失败——因为反应物和产物的对应关系不明确
+            </div>
+
+            <h4>推荐策略：Constrained Optimization + Release</h4>
+            <div class="success-box">
+                <strong>分步法（成功率最高）：</strong><br><br>
+                ① <strong>构建TS猜测结构</strong>：手动设置关键键长到TS预估值<br>
+                　（如：攻击的C-O距离设为~2.0 A，断裂的C-O设为~1.8 A）<br><br>
+                ② <strong>冻结关键坐标做优化</strong>：<br>
+                　固定正在断裂/形成的键长，优化其余原子位置<br>
+                　（让溶剂分子找到最佳位置）<br><br>
+                ③ <strong>解冻 + TS搜索</strong>：<br>
+                　以Step②的结构为起点，做 opt=(ts,calcfc,noeigentest)<br><br>
+                ④ <strong>Freq + IRC 验证</strong>
+            </div>
+
+            <h4>Gaussian 冻结坐标示例</h4>
+            <div class="code-block">
+<span class="keyword">#p B3LYP-D3BJ/6-31G(d) opt=modredundant</span>
+
+Constrained optimization - freeze key bonds
+
+0 1
+[所有原子坐标]
+
+<span class="keyword">B 1 15 F</span>    <span class="comment">← 冻结原子1和15之间的键长（F=Freeze）</span>
+<span class="keyword">B 3 20 F</span>    <span class="comment">← 冻结原子3和20之间的键长</span>
+</div>
+
+            <h4>处理假虚频</h4>
+            <div class="concept-box">
+                <strong>如果TS有1个大虚频 + 1个很小的虚频（如 -30 cm⁻¹）：</strong><br><br>
+                小虚频通常是水分子/甲基的摆动。解决方法：<br>
+                ① 加 int=ultrafine（更精细的积分格点）<br>
+                ② 沿小虚频方向微扰结构，重新优化TS<br>
+                ③ 如果小虚频 < 50i cm⁻¹，很多审稿人会接受（在论文中注明）
+            </div>
+
+            <div class="success-box">
+                <strong>模块四完成！</strong>你现在应该能够：<br>
+                ✅ 使用 SMD 溶剂模型进行溶液相计算<br>
+                ✅ 判断何时需要加显式溶剂分子<br>
+                ✅ 构建质子梭机制的计算模型<br>
+                ✅ 合理设置氢键网络的初始结构<br>
+                ✅ 用分步策略搜索多分子体系的TS
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div style="max-width: 800px; margin: 2rem auto; padding: 0 1rem; display: flex; justify-content: space-between;">
+    <a href="module3.html">← Previous Module</a>
+    <a href="module5.html">Next Module →</a>
+</div>
+
+<script>
+function toggleLesson(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('active');
+    arrow.style.transform = body.classList.contains('active') ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模块二：Gaussian/ORCA 软件操作 - CompChem Lab</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="nav-brand" href="index.html"><span>⚛️</span> CompChem Lab</a>
+    <ul class="nav-links">
+        <li><a href="index.html#courses">课程模块</a></li>
+        <li><a href="index.html#roadmap">学习路线</a></li>
+    </ul>
+</nav>
+
+<div class="top-bar">
+    <a href="index.html">← 返回课程列表</a>
+    <span style="color: var(--text-muted);">模块二 · Gaussian/ORCA 软件操作</span>
+</div>
+
+<div class="course-header" style="background: linear-gradient(135deg, #4c1d95, #7c3aed);">
+    <div class="container">
+        <h1>模块二：Gaussian/ORCA 软件操作</h1>
+        <p>从第一个输入文件到看懂输出结果，实操为主</p>
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- Lesson 1 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>2.1 软件安装与环境配置</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body active">
+            <h4>两条路线选择</h4>
+            <table>
+                <tr><th>方案</th><th>Gaussian 16</th><th>ORCA 6（推荐入门）</th></tr>
+                <tr><td>费用</td><td>需要学术License（课题组购买）</td><td>免费（学术注册即可）</td></tr>
+                <tr><td>安装</td><td>Linux服务器为主</td><td>Windows/Linux/Mac均可</td></tr>
+                <tr><td>可视化</td><td>GaussView（付费）</td><td>Avogadro（免费）</td></tr>
+                <tr><td>性能</td><td>优化稳定</td><td>并行效率高</td></tr>
+                <tr><td>适用场景</td><td>学术界主流，论文认可度高</td><td>功能相当，输入语法略不同</td></tr>
+            </table>
+
+            <h4>ORCA 安装步骤（Windows）</h4>
+            <div class="code-block">
+<span class="comment"># 1. 注册账号</span>
+访问 https://orcaforum.kofo.mpg.de → 注册 → 下载 ORCA 6
+
+<span class="comment"># 2. 解压到固定路径（建议不含中文和空格）</span>
+C:\ORCA\orca_6_0_0\
+
+<span class="comment"># 3. 添加环境变量</span>
+系统属性 → 环境变量 → Path → 添加 C:\ORCA\orca_6_0_0\
+
+<span class="comment"># 4. 测试</span>
+打开CMD，输入: orca --version
+</div>
+
+            <h4>Avogadro 安装（分子可视化）</h4>
+            <div class="code-block">
+<span class="comment"># 下载 Avogadro2</span>
+https://two.avogadro.cc/install/
+
+<span class="comment"># 功能：</span>
+- 画分子结构（拖拽原子、成键）
+- 导出坐标（xyz格式）
+- 可视化计算结果（轨道、振动模式）
+</div>
+
+            <div class="concept-box">
+                <strong>Gaussian vs ORCA 输入文件对比：</strong>核心逻辑完全相同（指定方法+基组+坐标），只是语法格式略有差异。学会一个，另一个5分钟就能上手。
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 2 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>2.2 第一个计算：水分子优化</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>Gaussian 输入文件 (water.gjf)</h4>
+            <div class="code-block">
+%nprocshared=4
+%mem=4GB
+#p B3LYP/6-311+G(d,p) opt freq
+
+Water molecule geometry optimization
+
+0 1
+O    0.000000    0.000000    0.117370
+H    0.000000    0.757160   -0.469480
+H    0.000000   -0.757160   -0.469480
+
+</div>
+
+            <h4>ORCA 等价输入文件 (water.inp)</h4>
+            <div class="code-block">
+! B3LYP 6-311+G(d,p) Opt Freq
+%pal nprocs 4 end
+%maxcore 4000
+
+* xyz 0 1
+O    0.000000    0.000000    0.117370
+H    0.000000    0.757160   -0.469480
+H    0.000000   -0.757160   -0.469480
+*
+</div>
+
+            <h4>运行命令</h4>
+            <div class="code-block">
+<span class="comment"># Gaussian:</span>
+g16 water.gjf
+
+<span class="comment"># ORCA:</span>
+orca water.inp > water.out
+</div>
+
+            <h4>关键输出项解读</h4>
+            <table>
+                <tr><th>输出中找什么</th><th>含义</th><th>正常值（水分子）</th></tr>
+                <tr><td>SCF Done: E = ...</td><td>总能量（Hartree）</td><td>约 -76.4 Hartree</td></tr>
+                <tr><td>Stationary point found</td><td>优化收敛成功</td><td>必须出现</td></tr>
+                <tr><td>Frequencies</td><td>振动频率</td><td>全部为正数（无虚频）</td></tr>
+                <tr><td>Zero-point correction</td><td>零点能校正</td><td>用于热力学计算</td></tr>
+            </table>
+
+            <div class="analogy-box">
+                🧪 <strong>实验类比：</strong>跑一个计算就像做一次实验。输入文件=实验方案，输出文件=原始数据记录，你需要从中提取关键数据点。
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 3 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>2.3 几何优化详解与技巧</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>优化算法在做什么？</h4>
+            <div class="concept-box">
+                <strong>几何优化 (Geometry Optimization)</strong> = 让原子坐标自动调整，直到分子处于能量最低的构型。就像把一个球放在碗里，它自然会滚到最低点。
+            </div>
+
+            <p>优化过程是迭代的：计算当前能量和梯度（力）→ 沿力的方向移动原子 → 重新计算 → 重复...直到力接近零。</p>
+
+            <h4>收敛标准（4个条件必须同时满足）</h4>
+            <table>
+                <tr><th>标准</th><th>含义</th><th>阈值（Gaussian默认）</th></tr>
+                <tr><td>Maximum Force</td><td>最大原子受力</td><td>< 0.000450 Hartree/Bohr</td></tr>
+                <tr><td>RMS Force</td><td>均方根力</td><td>< 0.000300</td></tr>
+                <tr><td>Maximum Displacement</td><td>最大原子位移</td><td>< 0.001800 Bohr</td></tr>
+                <tr><td>RMS Displacement</td><td>均方根位移</td><td>< 0.001200</td></tr>
+            </table>
+
+            <h4>常见问题与解决方案</h4>
+
+            <div class="warning-box">
+                <strong>问题1：优化不收敛（跑了很多步还没结束）</strong><br>
+                原因：初始结构太差 / 体系太软（大分子容易晃动）<br>
+                解决：① 先用小基组（6-31G*）粗优化，再换大基组精优化<br>
+                　　　② 加 opt=calcfc（在第一步计算精确Hessian矩阵）
+            </div>
+
+            <div class="warning-box">
+                <strong>问题2：优化到了错误的构型</strong><br>
+                原因：势能面上有多个极小值，落到了非目标结构<br>
+                解决：① 提供更好的初始猜测（用GaussView/Avogadro手动调整）<br>
+                　　　② 做构象搜索，找到全局最低点
+            </div>
+
+            <h4>实用关键词组合</h4>
+            <div class="code-block">
+<span class="comment"># 标准优化</span>
+<span class="keyword">#p B3LYP/6-311+G(d,p) opt freq</span>
+
+<span class="comment"># 困难体系（加强收敛）</span>
+<span class="keyword">#p B3LYP/6-311+G(d,p) opt=(calcfc,maxstep=10) freq</span>
+
+<span class="comment"># 分步策略：先粗后细</span>
+<span class="keyword">#p B3LYP/6-31G(d) opt</span>        <span class="comment">← 第一步：粗优化</span>
+<span class="keyword">#p B3LYP/6-311+G(d,p) opt freq</span> <span class="comment">← 第二步：用粗优化的结果做精优化</span>
+</div>
+        </div>
+    </div>
+
+    <!-- Lesson 4 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>2.4 频率计算：分子的"体检报告"</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>为什么必须做频率计算？</h4>
+            <div class="concept-box">
+                频率计算 = 在优化得到的结构上，计算所有振动模式。<br><br>
+                <strong>三个核心作用：</strong><br>
+                ① 验证结构性质：稳定结构无虚频，TS有且仅有1个虚频<br>
+                ② 获取热力学数据：零点能(ZPE)、焓(H)、吉布斯自由能(G)<br>
+                ③ 计算IR/Raman光谱（与实验对照）
+            </div>
+
+            <h4>虚频的含义</h4>
+            <div class="analogy-box">
+                🎵 振动频率是正数 = 分子在该模式下做来回振荡（像弹簧）→ 稳定<br>
+                🔴 虚频（负数/imaginary）= 分子在该方向上不是极小值，而是"山脊" → 不稳定<br><br>
+                所以：<br>
+                • 稳定结构：0个虚频（所有方向都是谷底）<br>
+                • 过渡态：恰好1个虚频（沿反应坐标方向是山顶，其他方向是谷底）
+            </div>
+
+            <h4>输出文件中的关键数据</h4>
+            <div class="code-block">
+<span class="comment">--- 在Gaussian输出文件中找这些 ---</span>
+
+<span class="keyword">Frequencies --</span>   1601.23   3832.17   3942.78
+<span class="comment">                 ↑ 全部为正 = 确认是稳定结构</span>
+
+<span class="keyword">Zero-point correction=</span>           <span class="value">0.021432</span> (Hartree/Particle)
+<span class="keyword">Thermal correction to Enthalpy=</span>  <span class="value">0.024390</span>
+<span class="keyword">Thermal correction to Gibbs Free Energy=</span> <span class="value">0.003631</span>
+
+<span class="keyword">Sum of electronic and zero-point Energies=</span>    <span class="value">-76.382521</span>
+<span class="keyword">Sum of electronic and thermal Enthalpies=</span>     <span class="value">-76.379563</span>
+<span class="keyword">Sum of electronic and thermal Free Energies=</span> <span class="value">-76.400322</span>
+<span class="comment">                                                  ↑ 这个用来算反应自由能！</span>
+</div>
+
+            <h4>能量差计算公式</h4>
+            <div class="concept-box">
+                <strong>活化能垒 ΔG‡</strong> = G(过渡态) - G(反应物)<br>
+                <strong>反应自由能 ΔG</strong> = G(产物) - G(反应物)<br><br>
+                单位换算：1 Hartree = 627.51 kcal/mol<br>
+                所以：ΔG (kcal/mol) = [G(TS) - G(Reactant)] × 627.51
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 5 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>2.5 批量处理与数据提取技巧</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>用 Python 自动提取计算结果</h4>
+            <p>当你有多个计算任务时，手动翻输出文件太慢。用 Python 脚本批量提取：</p>
+
+            <div class="code-block">
+<span class="keyword">import</span> cclib  <span class="comment"># 专门解析量化计算输出的Python库</span>
+
+<span class="comment"># 解析Gaussian输出文件</span>
+data = cclib.io.ccread(<span class="string">"water_opt.log"</span>)
+
+<span class="keyword">print</span>(f<span class="string">"最终能量: {data.scfenergies[-1]:.6f} eV"</span>)
+<span class="keyword">print</span>(f<span class="string">"优化步数: {len(data.scfenergies)}"</span>)
+<span class="keyword">print</span>(f<span class="string">"振动频率: {data.vibfreqs}"</span>)
+</div>
+
+            <h4>常用 grep 命令快速提取（Linux服务器）</h4>
+            <div class="code-block">
+<span class="comment"># 提取最终能量</span>
+grep "SCF Done" water.log | tail -1
+
+<span class="comment"># 检查是否有虚频</span>
+grep "Frequencies" water.log | head -1
+
+<span class="comment"># 提取吉布斯自由能</span>
+grep "thermal Free Energies" water.log
+
+<span class="comment"># 检查优化是否收敛</span>
+grep "Stationary point found" water.log
+</div>
+
+            <h4>数据整理模板</h4>
+            <table>
+                <tr><th>物种</th><th>E(SCF) / Hartree</th><th>G(corr) / Hartree</th><th>G(total) / Hartree</th><th>相对能量 / kcal/mol</th></tr>
+                <tr><td>反应物 (R)</td><td>-xxx.xxxx</td><td>0.xxxx</td><td>-xxx.xxxx</td><td>0.0 (参考点)</td></tr>
+                <tr><td>过渡态 (TS)</td><td>-xxx.xxxx</td><td>0.xxxx</td><td>-xxx.xxxx</td><td>ΔG‡</td></tr>
+                <tr><td>产物 (P)</td><td>-xxx.xxxx</td><td>0.xxxx</td><td>-xxx.xxxx</td><td>ΔG</td></tr>
+            </table>
+
+            <div class="success-box">
+                <strong>模块二完成！</strong>你现在应该能够：<br>
+                ✅ 安装并运行 Gaussian/ORCA<br>
+                ✅ 编写输入文件并理解每一行的含义<br>
+                ✅ 优化分子结构并确认收敛<br>
+                ✅ 做频率计算并判断结构性质<br>
+                ✅ 从输出文件中提取关键能量数据
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div style="max-width: 800px; margin: 2rem auto; padding: 0 1rem; display: flex; justify-content: space-between;">
+    <a href="module1.html">← Previous Module</a>
+    <a href="module3.html">Next Module →</a>
+</div>
+
+<script>
+function toggleLesson(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('active');
+    arrow.style.transform = body.classList.contains('active') ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模块三：过渡态搜索与验证 - CompChem Lab</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="nav-brand" href="index.html"><span>⚛️</span> CompChem Lab</a>
+    <ul class="nav-links">
+        <li><a href="index.html#courses">课程模块</a></li>
+        <li><a href="index.html#roadmap">学习路线</a></li>
+    </ul>
+</nav>
+
+<div class="top-bar">
+    <a href="index.html">← 返回课程列表</a>
+    <span style="color: var(--text-muted);">模块三 · 过渡态搜索与验证</span>
+</div>
+
+<div class="course-header" style="background: linear-gradient(135deg, #164e63, #06b6d4);">
+    <div class="container">
+        <h1>模块三：过渡态搜索与验证</h1>
+        <p>计算化学的核心技能——找到反应的「山口」并证明它是对的</p>
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- Lesson 1 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>3.1 过渡态的数学本质</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body active">
+            <h4>鞍点 = 一阶鞍点 (First-Order Saddle Point)</h4>
+            <div class="concept-box">
+                <strong>过渡态的严格定义：</strong>势能面上的一阶鞍点——在一个方向（反应坐标）上是能量极大值，在所有其他方向上是能量极小值。
+            </div>
+
+            <div class="analogy-box">
+                🐴 <strong>鞍点的来源：</strong>想象马鞍——前后方向（头到尾）是凹的（极小值），左右方向是凸的（极大值）。过渡态就是势能面上的"马鞍顶"。<br><br>
+                从反应物到产物的路径上，过渡态是你必须翻越的最高点（但不是绝对最高——只是沿这条路的最高点）。
+            </div>
+
+            <h4>Hessian矩阵与特征值</h4>
+            <p>计算机怎么判断一个点是极小值还是鞍点？看 <strong>Hessian矩阵</strong>（能量对坐标的二阶偏导矩阵）的特征值：</p>
+            <table>
+                <tr><th>结构类型</th><th>Hessian特征值</th><th>对应频率</th></tr>
+                <tr><td>稳定结构（极小值）</td><td>全部 > 0</td><td>全部为实数（正频率）</td></tr>
+                <tr><td>过渡态（一阶鞍点）</td><td>恰好1个 < 0</td><td>恰好1个虚频</td></tr>
+                <tr><td>高阶鞍点</td><td>2个以上 < 0</td><td>2个以上虚频（非物理TS）</td></tr>
+            </table>
+
+            <div class="concept-box">
+                <strong>关键结论：</strong>频率计算中的虚频数 = Hessian矩阵负特征值的个数。这就是为什么过渡态必须有且仅有1个虚频——它是数学定义的直接推论。
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 2 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>3.2 QST2/QST3 方法：自动搜索TS</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>基本思路</h4>
+            <div class="concept-box">
+                <strong>QST2</strong>（Quadratic Synchronous Transit）：给出反应物和产物的结构，程序自动在两者之间搜索过渡态。<br><br>
+                <strong>QST3</strong>：给出反应物、产物 + 一个初始猜测的TS结构（三点定位，更准确）。
+            </div>
+
+            <h4>Gaussian 输入文件格式（QST2）</h4>
+            <div class="code-block">
+%nprocshared=8
+%mem=8GB
+<span class="keyword">#p B3LYP/6-311+G(d,p) opt=(qst2,calcfc) freq</span>
+
+<span class="value">Reactant structure</span>
+
+0 1
+[反应物的原子坐标]
+
+<span class="value">Product structure</span>
+
+0 1
+[产物的原子坐标]
+
+</div>
+
+            <div class="warning-box">
+                <strong>⚠️ QST2/QST3 的关键要求：</strong><br>
+                1. 反应物和产物的<strong>原子顺序必须完全对应</strong>（第1个原子对应第1个原子）<br>
+                2. 两者的原子数目必须相同<br>
+                3. 如果涉及原子转移（如质子转移），需要手动确保编号对应<br><br>
+                这是新手最常犯的错误！
+            </div>
+
+            <h4>什么时候用 QST2 vs QST3？</h4>
+            <table>
+                <tr><th>方法</th><th>需要提供</th><th>适用场景</th><th>成功率</th></tr>
+                <tr><td>QST2</td><td>反应物 + 产物</td><td>简单反应、键断裂/形成明确</td><td>中等</td></tr>
+                <tr><td>QST3</td><td>反应物 + 产物 + TS猜测</td><td>复杂反应、QST2失败时</td><td>较高</td></tr>
+                <tr><td>opt=(ts,calcfc)</td><td>仅一个接近TS的结构</td><td>已有好的TS猜测时</td><td>高（猜得准时）</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Lesson 3 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>3.3 Scan 扫描法：手动探索反应坐标</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>什么是 Scan？</h4>
+            <div class="concept-box">
+                <strong>柔性扫描 (Relaxed Scan)</strong>：固定一个内坐标（如某个键长），在指定范围内逐步改变它，每一步都优化其余所有坐标。得到的能量-坐标曲线就是沿该坐标的势能面剖面。
+            </div>
+
+            <div class="analogy-box">
+                🔍 类比：你怀疑某把钥匙能开门（某个键断裂是反应的关键步骤），你就慢慢转动钥匙（改变键长），看每个角度门锁的阻力有多大（能量）。阻力最大的那个角度就是"过渡态猜测"。
+            </div>
+
+            <h4>Gaussian Scan 输入文件</h4>
+            <div class="code-block">
+%nprocshared=8
+%mem=8GB
+<span class="keyword">#p B3LYP/6-31G(d) opt=modredundant</span>
+
+Relaxed scan of C-O bond breaking
+
+0 1
+[分子坐标]
+
+<span class="keyword">B 1 5 S 20 0.1</span>
+<span class="comment">↑ B=键长  1和5=原子编号  S=Scan  20步  每步+0.1 Angstrom</span>
+</div>
+
+            <h4>Scan的工作流程</h4>
+            <div class="success-box">
+                <strong>三步法找TS：</strong><br>
+                ① <strong>Scan</strong>：扫描反应坐标，得到能量曲线，找到能量最高点<br>
+                ② <strong>opt=(ts,calcfc)</strong>：以Scan最高点的结构为初始猜测，精确搜索TS<br>
+                ③ <strong>Freq + IRC</strong>：验证找到的TS是否正确
+            </div>
+
+            <h4>解读 Scan 结果</h4>
+            <p>Scan完成后，绘制能量vs.反应坐标图。曲线的最高点就是TS的初始猜测结构。把该结构提取出来，用于下一步精确TS搜索。</p>
+
+            <div class="code-block">
+<span class="comment"># Python 提取Scan能量（GaussView也可以直接看）</span>
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># 从输出文件中提取每一步的SCF能量</span>
+<span class="comment"># 找到能量最高的那一步 → 提取该结构 → 用作TS初始猜测</span>
+</div>
+        </div>
+    </div>
+
+    <!-- Lesson 4 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>3.4 频率分析：确认你找到了正确的TS</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>TS验证的三个层次</h4>
+            <table>
+                <tr><th>验证层次</th><th>方法</th><th>判据</th></tr>
+                <tr><td>① 基本</td><td>频率计算 (Freq)</td><td>恰好1个虚频</td></tr>
+                <tr><td>② 关键</td><td>检查虚频振动方向</td><td>振动方向对应预期的键断裂/形成</td></tr>
+                <tr><td>③ 确凿</td><td>IRC 计算</td><td>TS沿两个方向分别连接到正确的反应物和产物</td></tr>
+            </table>
+
+            <h4>虚频振动方向的检查</h4>
+            <div class="concept-box">
+                <strong>仅看虚频数目不够！</strong>你还必须检查虚频对应的振动模式（原子运动方向）是否合理。<br><br>
+                例如：你在找"C-O键断裂"的TS，虚频对应的原子运动应该是C和O在拉开（键在伸长）。如果虚频对应的是某个甲基在转动，说明你找到的不是目标TS。
+            </div>
+
+            <p>在GaussView中查看：Results → Vibrations → 选择虚频那一行 → 动画显示原子运动方向。</p>
+
+            <h4>常见陷阱</h4>
+            <div class="warning-box">
+                <strong>陷阱1：找到了2个虚频</strong><br>
+                → 说明不是一阶鞍点。通常是初始结构有问题，需要沿第二个虚频方向微调结构后重新搜索。
+
+                <br><br><strong>陷阱2：虚频太小（< 50i cm⁻¹）</strong><br>
+                → 可能是数值噪音（特别是在有弱相互作用的大分子中）。尝试用更紧的积分格点：int=ultrafine。
+
+                <br><br><strong>陷阱3：虚频方向不对</strong><br>
+                → 你找到的是另一个反应的TS。需要重新构建初始猜测。
+            </div>
+        </div>
+    </div>
+
+    <!-- Lesson 5 -->
+    <div class="lesson-card">
+        <div class="lesson-header" onclick="toggleLesson(this)">
+            <h3>3.5 IRC 计算：最终确认</h3>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="lesson-body">
+            <h4>IRC 是什么？</h4>
+            <div class="concept-box">
+                <strong>IRC (Intrinsic Reaction Coordinate)</strong> = 从过渡态出发，沿最小能量路径分别向"反应物方向"和"产物方向"走。如果两端分别到达你预期的反应物和产物，就确凿证明这个TS是正确的。
+            </div>
+
+            <div class="analogy-box">
+                ⛰️ 你站在山口（TS），分别向前和向后走最陡峭的下坡路。如果一边走到了A村（反应物），另一边走到了B村（产物），就证明这个山口确实连接A和B。
+            </div>
+
+            <h4>Gaussian IRC 输入文件</h4>
+            <div class="code-block">
+%nprocshared=8
+%mem=8GB
+<span class="keyword">#p B3LYP/6-311+G(d,p) irc=(calcfc,maxpoints=50,stepsize=10)</span>
+<span class="comment">                        ↑ maxpoints=每个方向走50步  stepsize=步长</span>
+
+IRC from TS
+
+0 1
+[过渡态的优化坐标 — 必须来自freq计算确认的TS！]
+
+</div>
+
+            <h4>IRC 结果解读</h4>
+            <div class="code-block">
+<span class="comment"># IRC会生成两个方向的路径：</span>
+<span class="comment"># Forward direction → 产物</span>
+<span class="comment"># Reverse direction → 反应物</span>
+
+<span class="comment"># 在GaussView中：</span>
+<span class="comment"># Results → IRC → 看能量曲线两端的结构是否合理</span>
+</div>
+
+            <h4>IRC 不收敛怎么办？</h4>
+            <div class="warning-box">
+                <strong>常见问题：IRC跑了很多步但没到达极小值</strong><br>
+                解决方案：<br>
+                ① 增加 maxpoints（如 maxpoints=100）<br>
+                ② IRC不需要跑到完全收敛——只要能明确看出走向即可<br>
+                ③ 取IRC末端的结构，对其做opt优化，确认它收敛到预期的反应物/产物
+            </div>
+
+            <div class="success-box">
+                <strong>完整TS验证 Checklist：</strong><br>
+                ☑️ Freq计算显示恰好1个虚频<br>
+                ☑️ 虚频振动方向对应预期的键变化<br>
+                ☑️ IRC forward方向连接到产物<br>
+                ☑️ IRC reverse方向连接到反应物<br><br>
+                以上全部满足 → 这个TS是confirmed。
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div style="max-width: 800px; margin: 2rem auto; padding: 0 1rem; display: flex; justify-content: space-between;">
+    <a href="module2.html">← Previous Module</a>
+    <a href="module4.html">Next Module →</a>
+</div>
+
+<script>
+function toggleLesson(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('active');
+    arrow.style.transform = body.classList.contains('active') ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+</script>
+</body>
+</html>

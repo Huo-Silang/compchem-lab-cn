@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompChem Lab - 计算化学实战学习平台</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #7c3aed 100%);
+            color: white; padding: 5rem 2rem; text-align: center;
+        }
+        .hero h1 { font-size: 2.8rem; margin-bottom: 1rem; font-weight: 800; }
+        .hero p { font-size: 1.2rem; opacity: 0.9; max-width: 700px; margin: 0 auto 2rem; }
+        .hero-stats { display: flex; justify-content: center; gap: 3rem; margin-top: 3rem; }
+        .hero-stat { text-align: center; }
+        .hero-stat .number { font-size: 2rem; font-weight: 700; }
+        .hero-stat .label { font-size: 0.9rem; opacity: 0.8; }
+        .section { max-width: 1200px; margin: 0 auto; padding: 4rem 2rem; }
+        .section-title { text-align: center; margin-bottom: 3rem; }
+        .section-title h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .section-title p { color: var(--text-muted); font-size: 1.1rem; }
+        .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; }
+        .module-card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 1rem;
+            padding: 2rem; transition: all 0.3s; position: relative; overflow: hidden;
+            text-decoration: none; color: inherit; display: block;
+        }
+        .module-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); border-color: var(--primary); }
+        .module-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+        .module-card.mod-1::before { background: #2563eb; }
+        .module-card.mod-2::before { background: #7c3aed; }
+        .module-card.mod-3::before { background: #06b6d4; }
+        .module-card.mod-4::before { background: #10b981; }
+        .module-card.mod-5::before { background: #f59e0b; }
+        .module-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 600; margin-bottom: 1rem; }
+        .badge-beginner { background: #dcfce7; color: #166534; }
+        .badge-intermediate { background: #dbeafe; color: #1e40af; }
+        .badge-project { background: #fef3c7; color: #92400e; }
+        .module-card h3 { font-size: 1.25rem; margin-bottom: 0.75rem; }
+        .module-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem; }
+        .module-topics { list-style: none; margin-bottom: 1.5rem; }
+        .module-topics li { padding: 0.3rem 0; font-size: 0.9rem; color: var(--text-muted); }
+        .module-topics li::before { content: '✦ '; color: var(--primary); }
+        .module-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--text-muted); }
+        .roadmap-section { background: #f1f5f9; padding: 4rem 2rem; }
+        .roadmap { background: white; border-radius: 1rem; padding: 3rem; border: 1px solid var(--border); max-width: 900px; margin: 0 auto; }
+        .roadmap-step { display: flex; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px dashed var(--border); }
+        .roadmap-step:last-child { border-bottom: none; }
+        .step-number { width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+        .step-content h4 { margin-bottom: 0.25rem; }
+        .step-content p { color: var(--text-muted); font-size: 0.95rem; }
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .tool-card { background: white; border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.5rem; text-align: center; }
+        .tool-card .icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+        .tool-card h4 { margin-bottom: 0.5rem; }
+        .tool-card p { font-size: 0.85rem; color: var(--text-muted); }
+        .tool-tag { display: inline-block; margin-top: 0.75rem; padding: 0.2rem 0.6rem; background: #f1f5f9; border-radius: 0.25rem; font-size: 0.75rem; color: var(--text-muted); }
+        .footer { background: #1e293b; color: #94a3b8; padding: 3rem 2rem; text-align: center; }
+        .footer p { margin-bottom: 0.5rem; }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .hero-stats { flex-direction: column; gap: 1rem; }
+            .modules-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="nav-brand" href="index.html"><span>⚛️</span> CompChem Lab</a>
+    <ul class="nav-links">
+        <li><a href="#courses">课程模块</a></li>
+        <li><a href="#roadmap">学习路线</a></li>
+        <li><a href="#tools">工具资源</a></li>
+    </ul>
+</nav>
+
+<section class="hero">
+    <h1>计算化学实战学习平台</h1>
+    <p>从零开始掌握 Gaussian/ORCA 反应路径计算，项目驱动、边做边学，直到独立完成 DFT 机理研究</p>
+    <div style="margin-top: 1.5rem;">
+        <a href="module1.html" class="btn btn-primary btn-large">开始学习 →</a>
+    </div>
+    <div class="hero-stats">
+        <div class="hero-stat"><div class="number">5</div><div class="label">核心模块</div></div>
+        <div class="hero-stat"><div class="number">25</div><div class="label">实操课时</div></div>
+        <div class="hero-stat"><div class="number">4周</div><div class="label">从入门到实战</div></div>
+    </div>
+</section>
+
+<section class="section" id="courses">
+    <div class="section-title">
+        <h2>📚 课程模块</h2>
+        <p>由浅入深，每个模块都有可运行的计算实例</p>
+    </div>
+    <div class="modules-grid">
+        <a href="module1.html" class="module-card mod-1">
+            <span class="module-badge badge-beginner">入门</span>
+            <h3>模块一：量子化学基础概念</h3>
+            <p>建立直觉，理解计算化学在做什么</p>
+            <ul class="module-topics">
+                <li>势能面 (PES) 与化学反应的几何理解</li>
+                <li>DFT 方法：泛函 + 基组 = 精度组合</li>
+                <li>常用泛函选择指南</li>
+                <li>基组的「分辨率」类比</li>
+                <li>Gaussian 输入文件格式解剖</li>
+            </ul>
+            <div class="module-meta"><span>⏱ 约2天</span><span>📖 理论 + 图解</span></div>
+        </a>
+        <a href="module2.html" class="module-card mod-2">
+            <span class="module-badge badge-beginner">入门</span>
+            <h3>模块二：Gaussian/ORCA 软件操作</h3>
+            <p>从第一个输入文件到看懂输出结果</p>
+            <ul class="module-topics">
+                <li>软件安装与环境配置</li>
+                <li>第一个计算：水分子优化</li>
+                <li>几何优化详解与收敛技巧</li>
+                <li>频率计算：分子的「体检报告」</li>
+                <li>批量处理与数据提取</li>
+            </ul>
+            <div class="module-meta"><span>⏱ 约3天</span><span>💻 实操为主</span></div>
+        </a>
+        <a href="module3.html" class="module-card mod-3">
+            <span class="module-badge badge-intermediate">进阶</span>
+            <h3>模块三：过渡态搜索与验证</h3>
+            <p>计算化学的核心技能——找到反应的「山口」</p>
+            <ul class="module-topics">
+                <li>过渡态的数学本质（鞍点）</li>
+                <li>QST2/QST3 自动搜索方法</li>
+                <li>Scan 扫描法手动探索</li>
+                <li>频率分析确认TS正确性</li>
+                <li>IRC 计算：最终确认</li>
+            </ul>
+            <div class="module-meta"><span>⏱ 约4天</span><span>🔬 核心技能</span></div>
+        </a>
+        <a href="module4.html" class="module-card mod-4">
+            <span class="module-badge badge-intermediate">进阶</span>
+            <h3>模块四：溶剂效应与多分子体系</h3>
+            <p>从气相到真实溶液环境的计算策略</p>
+            <ul class="module-topics">
+                <li>隐式溶剂模型 (PCM/SMD)</li>
+                <li>显式溶剂分子：何时加、加多少</li>
+                <li>质子梭 (Proton Shuttle) 机制建模</li>
+                <li>氢键网络构建技巧</li>
+                <li>多分子TS搜索策略与陷阱</li>
+            </ul>
+            <div class="module-meta"><span>⏱ 约5天</span><span>🧪 应用关键</span></div>
+        </a>
+        <a href="module5.html" class="module-card mod-5">
+            <span class="module-badge badge-project">实战项目</span>
+            <h3>模块五：完整项目 — PET降解机理</h3>
+            <p>综合所有技能，完成一个投稿级的计算化学研究</p>
+            <ul class="module-topics">
+                <li>项目背景与计算方案设计</li>
+                <li>Baseline路径：单分子直接攻击</li>
+                <li>优化路径：多分子质子梭模型</li>
+                <li>能量图绘制与数据整理</li>
+                <li>论文中如何呈现计算结果</li>
+            </ul>
+            <div class="module-meta"><span>⏱ 约1-2周</span><span>📝 论文级输出</span></div>
+        </a>
+    </div>
+</section>
+
+<section class="roadmap-section" id="roadmap">
+    <div class="section-title">
+        <h2>🗺️ 学习路线图</h2>
+        <p>4周从零到独立完成反应路径计算</p>
+    </div>
+    <div class="roadmap">
+        <div class="roadmap-step"><div class="step-number">1</div><div class="step-content"><h4>Week 1：概念 + 环境搭建</h4><p>理解PES、DFT基本原理；安装软件；跑通第一个水分子优化计算</p></div></div>
+        <div class="roadmap-step"><div class="step-number">2</div><div class="step-content"><h4>Week 2：几何优化 + 频率计算</h4><p>优化有机小分子；学会读输出文件；理解虚频含义和热力学数据</p></div></div>
+        <div class="roadmap-step"><div class="step-number">3</div><div class="step-content"><h4>Week 3：过渡态搜索实战</h4><p>用简单酯水解反应练习TS搜索；IRC验证；能量面分析</p></div></div>
+        <div class="roadmap-step"><div class="step-number">4</div><div class="step-content"><h4>Week 4：溶剂效应 + 完整项目</h4><p>SMD溶剂模型；多分子质子梭路径；完成PET降解完整能量图</p></div></div>
+    </div>
+</section>
+
+<section class="section" id="tools">
+    <div class="section-title">
+        <h2>🛠️ 工具与资源</h2>
+        <p>计算化学必备软件和学习资料</p>
+    </div>
+    <div class="tools-grid">
+        <div class="tool-card"><div class="icon">🖥️</div><h4>Gaussian 16</h4><p>最主流的量子化学计算软件</p><span class="tool-tag">需License</span></div>
+        <div class="tool-card"><div class="icon">🆓</div><h4>ORCA 6</h4><p>免费学术软件，功能强大</p><span class="tool-tag">免费 · 推荐入门</span></div>
+        <div class="tool-card"><div class="icon">🎨</div><h4>Avogadro / GaussView</h4><p>分子可视化与建模</p><span class="tool-tag">建模必备</span></div>
+        <div class="tool-card"><div class="icon">📊</div><h4>Multiwfn</h4><p>波函数分析，键级、电荷、NCI</p><span class="tool-tag">免费 · 分析</span></div>
+        <div class="tool-card"><div class="icon">🐍</div><h4>Python + cclib</h4><p>批量处理计算结果</p><span class="tool-tag">效率工具</span></div>
+        <div class="tool-card"><div class="icon">📐</div><h4>CYLview</h4><p>发表级能量面图绘制</p><span class="tool-tag">出图工具</span></div>
+    </div>
+</section>
+
+<footer class="footer">
+    <p><strong>CompChem Lab</strong> - 计算化学实战学习平台</p>
+    <p>面向有化学背景的研究者，项目驱动式学习</p>
+    <p style="margin-top: 1rem; font-size: 0.8rem;">&copy; 2025 CompChem Lab</p>
+</footer>
+
+</body>
+</html>
